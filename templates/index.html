@@ -1,274 +1,399 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crop Recommendation System</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TerraCrop | Field Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <style>
-    :root {
-      --bg-gradient: linear-gradient(135deg, #eef6ee 0%, #dcecd8 100%);
-      --card-bg: #ffffff;
-      --primary: #2e6f40;
-      --primary-hover: #235731;
-      --text-main: #1f2933;
-      --text-muted: #52606d;
-      --border: #cbd2d9;
-      --result-bg: #edf7ed;
-      --result-border: #81c784;
-      --error-bg: #fdecea;
-      --error-border: #e57373;
-      --error-text: #9b1c1c;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg-gradient);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 720px;
-      background: var(--card-bg);
-      border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 14px 35px rgba(24, 58, 34, 0.12);
-    }
-
-    .header {
-      margin-bottom: 24px;
-      border-bottom: 1px solid #e4e7eb;
-      padding-bottom: 16px;
-    }
-
-    .header h1 {
-      font-size: 1.75rem;
-      color: var(--primary);
-      margin-bottom: 6px;
-    }
-
-    .header p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    .grid-form {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .range-hint {
-      font-weight: 500;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-    }
-
-    input,
-    select {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      color: var(--text-main);
-      background-color: #fafbfc;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input:focus,
-    select:focus {
-      outline: none;
-      border-color: var(--primary);
-      background-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(46, 111, 64, 0.15);
-    }
-
-    input.invalid {
-      border-color: var(--error-border);
-      background-color: #fff8f8;
-    }
-
-    .error-box {
-      grid-column: 1 / -1;
-      padding: 12px 16px;
-      border-radius: 8px;
-      background-color: var(--error-bg);
-      border: 1px solid var(--error-border);
-      color: var(--error-text);
-      font-size: 0.9rem;
-      font-weight: 500;
-      display: none;
-    }
-
-    .submit-btn {
-      grid-column: 1 / -1;
-      margin-top: 8px;
-      padding: 13px 20px;
-      border: none;
+    .caution-box {
+      margin-top: 14px;
+      padding: 12px 14px;
       border-radius: 10px;
-      background-color: var(--primary);
-      color: #ffffff;
-      font-size: 1rem;
+      border: 1px solid #e09f3e;
+      background: #fff8eb;
+      color: #6b4400;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .caution-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #8a5300;
+    }
+    .anomaly-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
       font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s, transform 0.1s;
-    }
-
-    .submit-btn:hover {
-      background-color: var(--primary-hover);
-    }
-
-    .submit-btn:active {
-      transform: scale(0.99);
-    }
-
-    .result-box {
-      margin-top: 24px;
-      padding: 16px 20px;
-      border-radius: 10px;
-      background-color: var(--result-bg);
-      border: 1px solid var(--result-border);
-      color: #1b5e20;
-      font-size: 1.05rem;
-      font-weight: 600;
-    }
-
-    @media (max-width: 600px) {
-      .container {
-        padding: 20px;
-      }
-
-      .grid-form {
-        grid-template-columns: 1fr;
-      }
+      background: #fde6b8;
+      color: #7c4700;
+      vertical-align: middle;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>Crop Recommendation</h1>
-      <p>Enter soil nutrients, weather conditions, and soil type to predict the best crop.</p>
+  <main class="page" id="analyzer">
+    <section class="intro">
+      <p class="eyebrow">PRECISION AGRICULTURE · CROP RECOMMENDATION</p>
+      <h1>Understand your soil.<br><em>Grow with confidence.</em></h1>
+      <p class="intro-copy">Enter your soil nutrient and climate readings to receive a crop recommendation and anomaly check from your trained machine-learning model.</p>
+    </section>
+
+    <div class="dashboard">
+      <section class="panel input-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">FIELD PROFILE</p>
+            <h2>Soil &amp; Climate Inputs</h2>
+            <p class="muted">Enter lab readings or adjust the sliders.</p>
+          </div>
+          <button class="reset-button" type="button" id="reset-btn">↺ Reset</button>
+        </div>
+
+        <form id="crop-form" action="/" method="POST">
+          <div class="field-grid">
+            <div class="field">
+              <div class="label-line"><label for="N">Nitrogen (N)</label><span>0–140</span></div>
+              <div class="input-wrap"><input id="N" name="N" type="number" min="0" max="140" step="any" value="{{ request.form.get('N', '86') }}" required><small>kg/ha</small></div>
+              <input class="range" data-target="N" type="range" min="0" max="140" step="1" value="{{ request.form.get('N', '86') }}">
+            </div>
+
+            <div class="field">
+              <div class="label-line"><label for="P">Phosphorus (P)</label><span>5–145</span></div>
+              <div class="input-wrap"><input id="P" name="P" type="number" min="5" max="145" step="any" value="{{ request.form.get('P', '46') }}" required><small>kg/ha</small></div>
+              <input class="range" data-target="P" type="range" min="5" max="145" step="1" value="{{ request.form.get('P', '46') }}">
+            </div>
+
+            <div class="field">
+              <div class="label-line"><label for="K">Potassium (K)</label><span>5–205</span></div>
+              <div class="input-wrap"><input id="K" name="K" type="number" min="5" max="205" step="any" value="{{ request.form.get('K', '42') }}" required><small>kg/ha</small></div>
+              <input class="range" data-target="K" type="range" min="5" max="205" step="1" value="{{ request.form.get('K', '42') }}">
+            </div>
+
+            <div class="field">
+              <div class="label-line"><label for="temperature">Temperature</label><span>8–45 °C</span></div>
+              <div class="input-wrap"><input id="temperature" name="temperature" type="number" min="8" max="45" step="any" value="{{ request.form.get('temperature', '24.5') }}" required><small>°C</small></div>
+              <input class="range" data-target="temperature" type="range" min="8" max="45" step="0.1" value="{{ request.form.get('temperature', '24.5') }}">
+            </div>
+
+            <div class="field">
+              <div class="label-line"><label for="humidity">Humidity</label><span>14–100%</span></div>
+              <div class="input-wrap"><input id="humidity" name="humidity" type="number" min="14" max="100" step="any" value="{{ request.form.get('humidity', '84') }}" required><small>%</small></div>
+              <input class="range" data-target="humidity" type="range" min="14" max="100" step="1" value="{{ request.form.get('humidity', '84') }}">
+            </div>
+
+            <div class="field">
+              <div class="label-line"><label for="ph">Soil pH</label><span>3.5–10</span></div>
+              <div class="input-wrap"><input id="ph" name="ph" type="number" min="3.5" max="10" step="0.1" value="{{ request.form.get('ph', '6.4') }}" required><small>pH</small></div>
+              <input class="range" data-target="ph" type="range" min="3.5" max="10" step="0.1" value="{{ request.form.get('ph', '6.4') }}">
+            </div>
+
+            <div class="field">
+              <div class="label-line"><label for="rainfall">Rainfall</label><span>0–300 mm</span></div>
+              <div class="input-wrap"><input id="rainfall" name="rainfall" type="number" min="0" max="300" step="any" value="{{ request.form.get('rainfall', '242') }}" required><small>mm</small></div>
+              <input class="range" data-target="rainfall" type="range" min="0" max="300" step="1" value="{{ request.form.get('rainfall', '242') }}">
+            </div>
+
+            <div class="field soil-field">
+              <div class="label-line"><label for="soil">Soil type</label><span>Model category</span></div>
+              <div class="input-wrap select-wrap">
+                {% set selected_soil = request.form.get('soil', 'Clay') %}
+                <select id="soil" name="soil" required>
+                  <option value="Alluvial" {% if selected_soil == 'Alluvial' %}selected{% endif %}>Alluvial</option>
+                  <option value="Black" {% if selected_soil == 'Black' %}selected{% endif %}>Black</option>
+                  <option value="Clay" {% if selected_soil == 'Clay' %}selected{% endif %}>Clay</option>
+                  <option value="Loamy" {% if selected_soil == 'Loamy' %}selected{% endif %}>Loamy</option>
+                  <option value="Red" {% if selected_soil == 'Red' %}selected{% endif %}>Red</option>
+                  <option value="Sandy" {% if selected_soil == 'Sandy' %}selected{% endif %}>Sandy</option>
+                </select>
+              </div>
+              <p class="field-help">Select a trained soil category from <code>model.pkl</code>.</p>
+            </div>
+          </div>
+
+          <button class="submit-button" type="submit">✳ &nbsp; Recommend Crop <span>→</span></button>
+          <p class="form-note">All eight model inputs are sent to your Flask application.</p>
+        </form>
+      </section>
+
+      <div class="right-column">
+        <section class="panel scene-panel">
+          <div class="scene-heading">
+            <div><p class="eyebrow">FIELD VISUALIZATION</p><h2>Live Field Cross-Section</h2></div>
+            <span class="soil-chip" id="live-soil-chip">● Clay soil</span>
+          </div>
+
+          <div class="field-scene" id="field-scene" aria-label="Interactive illustration of crops growing above a soil cross-section">
+            <div class="sun" id="scene-sun"></div>
+            <div class="cloud cloud-one"></div>
+            <div class="cloud cloud-two"></div>
+
+            <div class="rain-layer" id="rain-layer">
+              <div class="rain rain-a"></div>
+              <div class="rain rain-b"></div>
+              <div class="rain rain-c"></div>
+              <div class="rain rain-d"></div>
+              <div class="rain rain-e"></div>
+              <div class="rain rain-f"></div>
+            </div>
+
+            <div class="horizon"></div>
+
+            <div class="plant plant-one" style="--delay: 0s">
+              <i class="stem"></i><i class="leaf l1"></i><i class="leaf l2"></i><i class="leaf l3"></i>
+              <i class="grain g1"></i><i class="grain g2"></i>
+              <i class="root r1"></i><i class="root r2"></i><i class="root r3"></i>
+            </div>
+            <div class="plant plant-two" style="--delay: 0.4s">
+              <i class="stem"></i><i class="leaf l1"></i><i class="leaf l2"></i><i class="leaf l3"></i>
+              <i class="grain g1"></i><i class="grain g2"></i>
+              <i class="root r1"></i><i class="root r2"></i><i class="root r3"></i>
+            </div>
+            <div class="plant plant-three" style="--delay: 0.8s">
+              <i class="stem"></i><i class="leaf l1"></i><i class="leaf l2"></i><i class="leaf l3"></i>
+              <i class="grain g1"></i><i class="grain g2"></i>
+              <i class="root r1"></i><i class="root r2"></i><i class="root r3"></i>
+            </div>
+            <div class="plant plant-four" style="--delay: 1.2s">
+              <i class="stem"></i><i class="leaf l1"></i><i class="leaf l2"></i><i class="leaf l3"></i>
+              <i class="grain g1"></i><i class="grain g2"></i>
+              <i class="root r1"></i><i class="root r2"></i><i class="root r3"></i>
+            </div>
+
+            <div class="soil-layer soil-top" id="soil-top"></div>
+            <div class="soil-layer soil-bottom" id="soil-bottom"></div>
+
+            <!-- Live animated N, P, K nutrient particles inside the soil -->
+            <div class="nutrient-particles" id="nutrient-particles" aria-hidden="true"></div>
+
+            <div class="legend">
+              <span><i class="dot n"></i>N <b id="legend-n">{{ request.form.get('N', '86') }}</b></span>
+              <span><i class="dot p"></i>P <b id="legend-p">{{ request.form.get('P', '46') }}</b></span>
+              <span><i class="dot k"></i>K <b id="legend-k">{{ request.form.get('K', '42') }}</b></span>
+            </div>
+            <div class="canopy-tag" id="canopy-tag">Modeled field canopy · Healthy growth</div>
+          </div>
+
+          <div class="scene-footer">
+            <div>
+              <span class="mini-label">SOIL pH BALANCE</span>
+              <strong><span id="live-ph-value">{{ request.form.get('ph', '6.4') }}</span> <small>pH · <span id="live-ph-status">Slightly Acidic</span></small></strong>
+              <div class="ph-bar"><i id="ph-indicator"></i></div>
+              <div class="ph-scale"><span>Acidic (3.5)</span><span>Neutral (7.0)</span><span>Alkaline (10)</span></div>
+            </div>
+            <div class="soil-description">
+              <span class="mini-label">SOIL PROFILE</span>
+              <strong id="soil-profile-title">Clay Soil</strong>
+              <p id="soil-profile-desc">High water retention &amp; nutrient-holding capacity.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel recommendation" id="result">
+          <div class="recommendation-top">
+            <div>
+              <p class="eyebrow">MODEL OUTPUT · CROP RECOMMENDATION</p>
+              <h2>
+                {% if crop %}Recommended crop{% else %}Your field recommendation{% endif %}
+                {% if is_anomaly %}<span class="anomaly-badge">Abnormal Combo</span>{% endif %}
+              </h2>
+            </div>
+            <span class="status">{% if crop %}Analysis complete{% else %}Awaiting analysis{% endif %}</span>
+          </div>
+
+          {% if crop %}
+            <p class="crop-kicker">YOUR MODEL PREDICTED</p>
+            <div class="crop-name">{{ crop }}</div>
+            <p class="result-copy">
+              This result was returned by the classifier loaded in your Flask backend.
+              {% if is_anomaly %}
+                Even though the crop prediction remained the same, the anomaly detector flagged this combination as unusual compared to training data.
+              {% endif %}
+            </p>
+
+            {% if is_anomaly %}
+              <div class="caution-box" role="alert">
+                <strong>⚠ Caution: Abnormal Input Combination Detected</strong>
+                {{ anomaly_message or "This combination of soil type, nutrients, and climate values falls outside typical patterns seen during training. Treat this recommendation with extra care and verify with a soil test." }}
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="placeholder-result"><span>🌱</span><div><strong>Your crop will appear here</strong><p>Enter the field readings and click Recommend Crop.</p></div></div>
+          {% endif %}
+
+          <div class="result-bottom"><span>Prediction source <b>model.pkl</b></span><span>7 numeric + 1 soil input</span></div>
+        </section>
+      </div>
     </div>
 
-    <!-- Adjust min/max below if your dataset has slightly wider or narrower bounds -->
-    <form class="grid-form" method="POST" id="cropForm" novalidate>
-      <div class="form-group">
-        <label for="N">Nitrogen (N) <span class="range-hint">[0 – 140]</span></label>
-        <input type="number" step="any" min="0" max="140" id="N" name="N" required />
+    <section class="below" id="field-guide">
+      <span class="eyebrow">HOW IT WORKS</span>
+      <div class="steps">
+        <div><b>01</b><strong>Enter readings</strong><p>Use soil test and local climate values.</p></div>
+        <div><b>02</b><strong>Run the model</strong><p>Flask sends the eight named features to your saved model and checks for anomalies.</p></div>
+        <div><b>03</b><strong>Review the result</strong><p>Use the recommendation as decision support, not a guarantee of yield.</p></div>
       </div>
-
-      <div class="form-group">
-        <label for="P">Phosphorus (P) <span class="range-hint">[5 – 145]</span></label>
-        <input type="number" step="any" min="5" max="145" id="P" name="P" required />
-      </div>
-
-      <div class="form-group">
-        <label for="K">Potassium (K) <span class="range-hint">[5 – 205]</span></label>
-        <input type="number" step="any" min="5" max="205" id="K" name="K" required />
-      </div>
-
-      <div class="form-group">
-        <label for="temperature">Temperature (°C) <span class="range-hint">[8 – 45]</span></label>
-        <input type="number" step="any" min="8" max="45" id="temperature" name="temperature" required />
-      </div>
-
-      <div class="form-group">
-        <label for="humidity">Humidity (%) <span class="range-hint">[14 – 100]</span></label>
-        <input type="number" step="any" min="14" max="100" id="humidity" name="humidity" required />
-      </div>
-
-      <div class="form-group">
-        <label for="ph">Soil pH <span class="range-hint">[3.5 – 10]</span></label>
-        <input type="number" step="any" min="3.5" max="10" id="ph" name="ph" required />
-      </div>
-
-      <div class="form-group">
-        <label for="rainfall">Rainfall (mm) <span class="range-hint">[0 – 300]</span></label>
-        <input type="number" step="any" min="0" max="300" id="rainfall" name="rainfall" required />
-      </div>
-
-      <div class="form-group">
-        <label for="soil">Soil Type</label>
-        <select id="soil" name="soil" required>
-          <option value="Alluvial">Alluvial</option>
-          <option value="Black">Black</option>
-          <option value="Clay">Clay</option>
-          <option value="Loamy">Loamy</option>
-          <option value="Red">Red</option>
-          <option value="Sandy">Sandy</option>
-        </select>
-      </div>
-
-      <div class="error-box" id="errorBox" role="alert"></div>
-
-      <button type="submit" class="submit-btn">Recommend Crop</button>
-    </form>
-
-    {% if crop %}
-    <div class="result-box">
-      Recommended Crop: {{ crop }}
-    </div>
-    {% endif %}
-  </div>
+    </section>
+    <footer>TerraCrop · Machine-learning crop recommendation prototype</footer>
+  </main>
 
   <script>
-    const form = document.getElementById("cropForm");
-    const errorBox = document.getElementById("errorBox");
-    const numericInputs = Array.from(form.querySelectorAll('input[type="number"]'));
+    const soilMeta = {
+      Alluvial: { top: "#8b6f4e", bottom: "#695136", desc: "Fertile river-deposited silt with balanced drainage." },
+      Black:    { top: "#3d3531", bottom: "#27211e", desc: "Moisture-retentive, mineral-rich dark clay soil." },
+      Clay:     { top: "#79533e", bottom: "#563828", desc: "High water retention & nutrient-holding capacity." },
+      Loamy:    { top: "#664935", bottom: "#473122", desc: "Ideal sand-silt-clay balance with strong aeration." },
+      Red:      { top: "#9a4b36", bottom: "#6e3222", desc: "Iron-rich porous soil suited to warm climates." },
+      Sandy:    { top: "#b59663", bottom: "#8c7044", desc: "Fast-draining, light-textured soil that warms quickly." }
+    };
 
-    form.addEventListener("submit", function (event) {
-      const errors = [];
+    const particleContainer = document.getElementById("nutrient-particles");
+    const MAX_PER_TYPE = 18;
+    const particlePool = { N: [], P: [], K: [] };
 
-      numericInputs.forEach((input) => {
-        input.classList.remove("invalid");
-        const labelText = input.parentElement.querySelector("label").firstChild.textContent.trim();
-        const rawValue = input.value.trim();
-        const value = Number(rawValue);
-        const min = parseFloat(input.min);
-        const max = parseFloat(input.max);
-
-        if (rawValue === "" || Number.isNaN(value)) {
-          errors.push(`${labelText} is required.`);
-          input.classList.add("invalid");
-        } else if (value < min || value > max) {
-          errors.push(`${labelText} must be between ${min} and ${max}.`);
-          input.classList.add("invalid");
-        }
-      });
-
-      if (errors.length > 0) {
-        event.preventDefault();
-        errorBox.innerHTML = errors.join("<br>");
-        errorBox.style.display = "block";
-      } else {
-        errorBox.style.display = "none";
+    // Pre-create animated N, P, K particles in the soil cross-section
+    ["N", "P", "K"].forEach((type) => {
+      for (let i = 0; i < MAX_PER_TYPE; i++) {
+        const dot = document.createElement("span");
+        dot.className = `n-particle type-${type.toLowerCase()}`;
+        dot.style.left = `${6 + ((i * 19 + (type === "P" ? 7 : type === "K" ? 13 : 0)) % 88)}%`;
+        dot.style.top = `${14 + ((i * 23) % 72)}%`;
+        dot.style.animationDelay = `${(i * 0.35).toFixed(2)}s`;
+        dot.style.animationDuration = `${(2.8 + (i % 4) * 0.6).toFixed(2)}s`;
+        particleContainer.appendChild(dot);
+        particlePool[type].push(dot);
       }
     });
+
+    function clamp(val, min, max) {
+      return Math.min(Math.max(val, min), max);
+    }
+
+    function updateLiveScene() {
+      const nVal = clamp(parseFloat(document.getElementById("N").value) || 0, 0, 140);
+      const pVal = clamp(parseFloat(document.getElementById("P").value) || 5, 5, 145);
+      const kVal = clamp(parseFloat(document.getElementById("K").value) || 5, 5, 205);
+      const tempVal = clamp(parseFloat(document.getElementById("temperature").value) || 8, 8, 45);
+      const rainVal = clamp(parseFloat(document.getElementById("rainfall").value) || 0, 0, 300);
+      const phRaw = parseFloat(document.getElementById("ph").value);
+      const phVal = clamp(Number.isNaN(phRaw) ? 6.4 : phRaw, 3.5, 10);
+      const soilVal = document.getElementById("soil").value || "Clay";
+
+      // 1. Update Live Soil pH Balance Bar & Text
+      const phPercent = ((phVal - 3.5) / (10 - 3.5)) * 100;
+      document.getElementById("ph-indicator").style.left = `${phPercent}%`;
+      document.getElementById("live-ph-value").textContent = phVal.toFixed(1);
+
+      let phLabel = "Neutral";
+      if (phVal < 6.0) phLabel = "Acidic";
+      else if (phVal < 6.8) phLabel = "Slightly Acidic";
+      else if (phVal <= 7.3) phLabel = "Neutral";
+      else phLabel = "Alkaline";
+      document.getElementById("live-ph-status").textContent = phLabel;
+
+      // 2. Update Soil Type Visuals & Chip
+      const sInfo = soilMeta[soilVal] || soilMeta.Clay;
+      document.getElementById("live-soil-chip").textContent = `● ${soilVal} soil`;
+      document.getElementById("soil-profile-title").textContent = `${soilVal} Soil`;
+      document.getElementById("soil-profile-desc").textContent = sInfo.desc;
+      document.getElementById("soil-top").style.background = `linear-gradient(180deg, ${sInfo.top}, ${sInfo.bottom})`;
+      document.getElementById("soil-bottom").style.background = sInfo.bottom;
+
+      // 3. Update Legend Values & Soil Nutrient Particle Counts
+      document.getElementById("legend-n").textContent = Math.round(nVal);
+      document.getElementById("legend-p").textContent = Math.round(pVal);
+      document.getElementById("legend-k").textContent = Math.round(kVal);
+
+      const activeN = Math.round((nVal / 140) * MAX_PER_TYPE);
+      const activeP = Math.round((pVal / 145) * MAX_PER_TYPE);
+      const activeK = Math.round((kVal / 205) * MAX_PER_TYPE);
+
+      particlePool.N.forEach((el, idx) => el.classList.toggle("active", idx < activeN));
+      particlePool.P.forEach((el, idx) => el.classList.toggle("active", idx < activeP));
+      particlePool.K.forEach((el, idx) => el.classList.toggle("active", idx < activeK));
+
+      // 4. Update Modeled Field Canopy (N = foliage/height, P = roots/grain, K = vigor)
+      const nRatio = nVal / 140;
+      const pRatio = pVal / 145;
+      const kRatio = kVal / 205;
+
+      const stemHeight = 68 + nRatio * 62 + kRatio * 14;
+      const leafScale = 0.65 + nRatio * 0.65;
+      const leafHue = Math.round(78 + nRatio * 52);
+      const rootScale = 0.55 + pRatio * 0.75;
+      const grainScale = 0.55 + (pRatio * 0.5 + kRatio * 0.45);
+
+      const scene = document.getElementById("field-scene");
+      scene.style.setProperty("--stem-h", `${stemHeight.toFixed(1)}px`);
+      scene.style.setProperty("--leaf-scale", leafScale.toFixed(2));
+      scene.style.setProperty("--leaf-color", `hsl(${leafHue}, 48%, 42%)`);
+      scene.style.setProperty("--root-scale", rootScale.toFixed(2));
+      scene.style.setProperty("--grain-scale", grainScale.toFixed(2));
+
+      const avgVigor = (nRatio + pRatio + kRatio) / 3;
+      const canopyTag = document.getElementById("canopy-tag");
+      if (avgVigor < 0.28) {
+        canopyTag.textContent = "Modeled field canopy · Low nutrient growth";
+      } else if (avgVigor < 0.65) {
+        canopyTag.textContent = "Modeled field canopy · Moderate growth";
+      } else {
+        canopyTag.textContent = "Modeled field canopy · Lush, high-vigor growth";
+      }
+
+      // 5. Weather cues (Rain & Sun)
+      const rainLayer = document.getElementById("rain-layer");
+      rainLayer.style.opacity = clamp(rainVal / 220, 0.08, 0.95).toFixed(2);
+      const sun = document.getElementById("scene-sun");
+      const sunScale = 0.85 + ((tempVal - 8) / 37) * 0.45;
+      sun.style.transform = `scale(${sunScale.toFixed(2)})`;
+      sun.style.opacity = (0.4 + ((tempVal - 8) / 37) * 0.5).toFixed(2);
+    }
+
+    // Keep each slider and its matching number field synchronized + trigger live animation
+    document.querySelectorAll(".range").forEach((slider) => {
+      const input = document.getElementById(slider.dataset.target);
+
+      slider.addEventListener("input", () => {
+        input.value = slider.value;
+        updateLiveScene();
+      });
+
+      input.addEventListener("input", () => {
+        if (input.value !== "") {
+          slider.value = input.value;
+        }
+        updateLiveScene();
+      });
+    });
+
+    document.getElementById("soil").addEventListener("change", updateLiveScene);
+
+    // Reset button restores default values and updates the live scene
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      const defaults = {
+        N: "86",
+        P: "46",
+        K: "42",
+        temperature: "24.5",
+        humidity: "84",
+        ph: "6.4",
+        rainfall: "242",
+        soil: "Clay"
+      };
+      Object.entries(defaults).forEach(([key, val]) => {
+        const field = document.getElementById(key);
+        if (field) field.value = val;
+        const slider = document.querySelector(`.range[data-target="${key}"]`);
+        if (slider) slider.value = val;
+      });
+      updateLiveScene();
+    });
+
+    // Run once on initial page load
+    updateLiveScene();
   </script>
 </body>
 </html>
