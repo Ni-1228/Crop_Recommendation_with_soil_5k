@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TerraCrop — Crop Recommendation System</title>
+    <meta
+      name="description"
+      content="Interactive animated agronomic crop recommendation workbench for modeling soil nutrients, weather conditions, and soil profiles using pure HTML and JavaScript."
+    />
+    <meta property="og:title" content="TerraCrop — Crop Recommendation System" />
+    <meta
+      property="og:description"
+      content="Interactive animated agronomic crop recommendation workbench for modeling soil nutrients, weather conditions, and soil profiles."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css') }}" />
+  </head>
+  <body class="bg-[#F6F8F6] text-[#18241C] antialiased selection:bg-[#2E6F40]/15 selection:text-[#1D4B2A] min-h-screen flex flex-col">
+    <!-- Top Bar: Strict 3-Zone Contract -->
+    <header class="sticky top-0 z-30 bg-[#F6F8F6]/92 backdrop-blur-sm border-b border-[#DCE5DD]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <a
+          href="#analyzer"
+          class="font-display text-xl font-semibold tracking-tight text-[#1E512E] whitespace-nowrap shrink-0"
+        >
+          TerraCrop
+        </a>
+
+        <nav
+          aria-label="Primary"
+          class="hidden md:flex items-center gap-7 text-sm font-medium text-[#46574C]"
+        >
+          <a href="#analyzer" class="hover:text-[#18241C] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Analyzer</a>
+          <a href="#presets" class="hover:text-[#18241C] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Field Presets</a>
+          <a href="#atlas" class="hover:text-[#18241C] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Crop Atlas</a>
+          <a href="#history" class="hover:text-[#18241C] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Saved Runs</a>
+        </nav>
+
+        <button
+          type="button"
+          id="headerRunBtn"
+          class="px-4 py-2 text-xs font-semibold text-white bg-[#246137] hover:bg-[#1C4D2B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          Run Analysis
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Intro & Quick Field Presets -->
+      <section id="presets" class="pt-8 pb-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-2xl">
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-[#18241C] leading-[1.12] text-balance">
+              Crop Recommendation System
+            </h1>
+            <p class="text-base text-[#4D5E53] mt-2.5 leading-relaxed">
+              Enter soil nutrients, weather conditions, and soil type to predict the best crop with real-time environmental modeling.
+            </p>
+          </div>
+
+          <div class="text-xs text-[#57695D] flex flex-wrap items-center gap-x-3 gap-y-1 shrink-0">
+            <span>22 Benchmark Crops</span>
+            <span aria-hidden="true">·</span>
+            <span>6 Soil Profiles</span>
+            <span aria-hidden="true">·</span>
+            <span>7-Axis Calibration</span>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-2" id="presetBar">
+          <span class="text-xs font-semibold text-[#4E5F54] mr-1">Field Presets:</span>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Interactive Agronomic Workbench -->
+      <section id="analyzer" class="pb-14 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left Column: Soil & Climate Form -->
+        <div class="lg:col-span-5 anim-fade-up">
+          <div class="bg-white border border-[#D8E2D8] rounded-xl p-6 flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-[#E5ECE6]">
+                <div>
+                  <h2 class="font-display text-2xl font-semibold tracking-tight text-[#18241C]">
+                    Soil &amp; Climate Inputs
+                  </h2>
+                  <p class="text-sm text-[#526358] mt-1">
+                    Type exact lab readings or scrub sliders to simulate field conditions.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="resetFormBtn"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#3C4E42] bg-[#F4F7F4] border border-[#DCE5DD] rounded-lg hover:bg-[#E9EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  <span>Reset</span>
+                </button>
+              </div>
+
+              <form class="space-y-4" id="cropForm" method="POST" novalidate>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
+                  <!-- Nitrogen -->
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <label for="N" class="text-sm font-semibold text-[#1E2C23] whitespace-nowrap">Nitrogen (N)</label>
+                      <span class="text-xs font-mono tabular-nums text-[#617367] whitespace-nowrap">[0 – 140]</span>
+                    </div>
+                    <div class="relative">
+                      <input type="number" step="any" min="0" max="140" id="N" name="N" required
+                        class="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#CBD6CD] bg-[#FAFBF9] text-[#18241C] focus:bg-white focus:outline-none focus:border-[#246137] focus:ring-2 focus:ring-[#246137]/15 transition-colors" />
+                      <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#6F8074]">kg/ha</span>
+                    </div>
+                    <input type="range" id="N-slider" min="0" max="140" step="1" aria-label="Nitrogen slider" class="agro-slider w-full" />
+                  </div>
+
+                  <!-- Phosphorus -->
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <label for="P" class="text-sm font-semibold text-[#1E2C23] whitespace-nowrap">Phosphorus (P)</label>
+                      <span class="text-xs font-mono tabular-nums text-[#617367] whitespace-nowrap">[5 – 145]</span>
+                    </div>
+                    <div class="relative">
+                      <input type="number" step="any" min="5" max="145" id="P" name="P" required
+                        class="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#CBD6CD] bg-[#FAFBF9] text-[#18241C] focus:bg-white focus:outline-none focus:border-[#246137] focus:ring-2 focus:ring-[#246137]/15 transition-colors" />
+                      <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#6F8074]">kg/ha</span>
+                    </div>
+                    <input type="range" id="P-slider" min="5" max="145" step="1" aria-label="Phosphorus slider" class="agro-slider w-full" />
+                  </div>
+
+                  <!-- Potassium -->
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <label for="K" class="text-sm font-semibold text-[#1E2C23] whitespace-nowrap">Potassium (K)</label>
+                      <span class="text-xs font-mono tabular-nums text-[#617367] whitespace-nowrap">[5 – 205]</span>
+                    </div>
+                    <div class="relative">
+                      <input type="number" step="any" min="5" max="205" id="K" name="K" required
+                        class="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#CBD6CD] bg-[#FAFBF9] text-[#18241C] focus:bg-white focus:outline-none focus:border-[#246137] focus:ring-2 focus:ring-[#246137]/15 transition-colors" />
+                      <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#6F8074]">kg/ha</span>
+                    </div>
+                    <input type="range" id="K-slider" min="5" max="205" step="1" aria-label="Potassium slider" class="agro-slider w-full" />
+                  </div>
+
+                  <!-- Temperature -->
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <label for="temperature" class="text-sm font-semibold text-[#1E2C23] whitespace-nowrap">Temperature (°C)</label>
+                      <span class="text-xs font-mono tabular-nums text-[#617367] whitespace-nowrap">[8 – 45]</span>
+                    </div>
+                    <div class="relative">
+                      <input type="number" step="any" min="8" max="45" id="temperature" name="temperature" required
+                        class="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#CBD6CD] bg-[#FAFBF9] text-[#18241C] focus:bg-white focus:outline-none focus:border-[#246137] focus:ring-2 focus:ring-[#246137]/15 transition-colors" />
+                      <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#6F8074]">°C</span>
+                    </div>
+                    <input type="range" id="temperature-slider" min="8" max="45" step="0.5" aria-label="Temperature slider" class="agro-slider w-full" />
+                  </div>
+
+                  <!-- Humidity -->
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <label for="humidity" class="text-sm font-semibold text-[#1E2C23] whitespace-nowrap">Humidity (%)</label>
+                      <span class="text-xs font-mono tabular-nums text-[#617367] whitespace-nowrap">[14 – 100]</span>
+                    </div>
+                    <div class="relative">
+                      <input type="number" step="any" min="14" max="100" id="humidity" name="humidity" required
+                        class="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#CBD6CD] bg-[#FAFBF9] text-[#18241C] focus:bg-white focus:outline-none focus:border-[#246137] focus:ring-2 focus:ring-[#246137]/15 transition-colors" />
+                      <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#6F8074]">%</span>
+                    </div>
+                    <input type="range" id="humidity-slider" min="14" max="100" step="1" aria-label="Humidity slider" class="agro-slider w-full" />
+                  </div>
+
+                  <!-- Soil pH -->
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <label for="ph" class="text-sm font-semibold text-[#1E2C23] whitespace-nowrap">Soil pH</label>
+                      <span class="text-xs font-mono tabular-nums text-[#617367] whitespace-nowrap">[3.5 – 10]</span>
+                    </div>
+                    <div class="relative">
+                      <input type="number" step="any" min="3.5" max="10" id="ph" name="ph" required
+                        class="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#CBD6CD] bg-[#FAFBF9] text-[#18241C] focus:bg-white focus:outline-none focus:border-[#246137] focus:ring-2 focus:ring-[#246137]/15 transition-colors" />
+                      <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#6F8074]">pH</span>
+                    </div>
+                    <input type="range" id="ph-slider" min="3.5" max="10" step="0.1" aria-label="Soil pH slider" class="agro-slider w-full" />
+                  </div>
+
+                  <!-- Rainfall -->
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <label for="rainfall" class="text-sm font-semibold text-[#1E2C23] whitespace-nowrap">Rainfall (mm)</label>
+                      <span class="text-xs font-mono tabular-nums text-[#617367] whitespace-nowrap">[0 – 300]</span>
+                    </div>
+                    <div class="relative">
+                      <input type="number" step="any" min="0" max="300" id="rainfall" name="rainfall" required
+                        class="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#CBD6CD] bg-[#FAFBF9] text-[#18241C] focus:bg-white focus:outline-none focus:border-[#246137] focus:ring-2 focus:ring-[#246137]/15 transition-colors" />
+                      <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#6F8074]">mm</span>
+                    </div>
+                    <input type="range" id="rainfall-slider" min="0" max="300" step="1" aria-label="Rainfall slider" class="agro-slider w-full" />
+                  </div>
+
+                  <!-- Soil Type -->
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <label for="soil" class="text-sm font-semibold text-[#1E2C23]">Soil Type</label>
+                      <span id="soilDrainageHint" class="text-xs text-[#617367]">Slow</span>
+                    </div>
+                    <select
+                      id="soil"
+                      name="soil"
+                      required
+                      class="w-full px-3 py-2 text-sm font-medium rounded-lg border border-[#CBD6CD] bg-[#FAFBF9] text-[#18241C] focus:bg-white focus:outline-none focus:border-[#246137] focus:ring-2 focus:ring-[#246137]/15 transition-colors cursor-pointer"
+                    >
+                      <option value="Alluvial">Alluvial</option>
+                      <option value="Black">Black</option>
+                      <option value="Clay">Clay</option>
+                      <option value="Loamy">Loamy</option>
+                      <option value="Red">Red</option>
+                      <option value="Sandy">Sandy</option>
+                    </select>
+                    <div id="soilSwatches" class="grid grid-cols-6 gap-1.5 pt-0.5" role="group" aria-label="Quick soil type selector"></div>
+                  </div>
+                </div>
+
+                <!-- Validation Error Box -->
+                <div
+                  id="errorBox"
+                  role="alert"
+                  class="hidden p-3.5 rounded-lg bg-[#FDF2F2] border border-[#E6A3A1] text-[#8E1C1C] text-xs space-y-1"
+                ></div>
+
+                <div class="pt-2">
+                  <button
+                    type="submit"
+                    id="submitBtn"
+                    class="w-full py-3 px-5 rounded-lg bg-[#246137] hover:bg-[#1C4D2B] active:scale-[0.99] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#246137]"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M7 20h10" />
+                      <path d="M10 20c5.5-2.5.8-6.4 3-10" />
+                      <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" />
+                      <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />
+                    </svg>
+                    <span id="submitBtnText">Recommend Crop</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <p class="text-xs text-[#617367] pt-4 mt-4 border-t border-[#EDF2EE]">
+              Ranges match the standard 22-crop soil &amp; climate benchmark. Enter out-of-range values to test live validation.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Animated Field Canvas + Recommendation Results -->
+        <div class="lg:col-span-7 flex flex-col gap-6 anim-fade-up">
+          <!-- Animated HTML5 Canvas Field Cross-Section -->
+          <div class="bg-white border border-[#D8E2D8] rounded-xl overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#E5ECE6] bg-[#FAFBF9]">
+              <div class="flex items-center gap-2 text-xs text-[#4B5B50]">
+                <span class="font-semibold text-[#18241C]">Live Field Cross-Section</span>
+                <span aria-hidden="true">·</span>
+                <span id="simSoilLabel">Clay Soil</span>
+                <span aria-hidden="true">·</span>
+                <span id="simTempLabel" class="font-mono tabular-nums">24.5°C</span>
+                <span aria-hidden="true">·</span>
+                <span id="simRainLabel" class="font-mono tabular-nums">242 mm</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  id="toggleNutrientsBtn"
+                  aria-pressed="true"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#2F4135] bg-white border border-[#D4DFD5] rounded-md hover:bg-[#F2F6F2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>NPK Layer: On</span>
+                </button>
+                <button
+                  type="button"
+                  id="togglePauseBtn"
+                  aria-label="Pause simulation animation"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#2F4135] bg-white border border-[#D4DFD5] rounded-md hover:bg-[#F2F6F2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>Pause</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="relative w-full aspect-[16/9] bg-[#EAF2EC] select-none overflow-hidden">
+              <canvas
+                id="fieldCanvas"
+                class="w-full h-full block"
+                role="img"
+                aria-label="Live animated agronomic field cross-section"
+              ></canvas>
+
+              <div
+                id="npkLegend"
+                class="absolute bottom-3 left-3 flex items-center gap-3 px-2.5 py-1.5 rounded-md bg-[#162019]/80 text-white text-[11px] font-mono tabular-nums backdrop-blur-xs"
+              >
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#7BE495]" aria-hidden="true"></span>
+                  <span id="legendN">N 86</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#F4C97A]" aria-hidden="true"></span>
+                  <span id="legendP">P 46</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#8CC7F7]" aria-hidden="true"></span>
+                  <span id="legendK">K 42</span>
+                </span>
+              </div>
+
+              <div class="absolute top-3 left-3 px-2.5 py-1.5 rounded-md bg-white/90 border border-[#D8E2D8] text-xs text-[#18241C] backdrop-blur-xs">
+                <span class="text-[#526358]">Modeled Canopy: </span>
+                <span id="simCropLabel" class="font-semibold">Rice</span>
+              </div>
+            </div>
+
+            <!-- pH & Soil Profile Footer -->
+            <div class="px-4 py-3.5 bg-white border-t border-[#E5ECE6] grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <div class="sm:col-span-7">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="font-medium text-[#2F4135]">
+                    Soil pH Balance · <span id="phStatusText" class="font-semibold text-[#1D5B30]">Optimal Neutral</span>
+                  </span>
+                  <span id="phValueText" class="font-mono tabular-nums font-semibold text-[#18241C]">pH 6.4</span>
+                </div>
+                <div class="relative h-2 rounded-full bg-gradient-to-r from-[#D97757] via-[#4C9A63] to-[#4A8BB5]">
+                  <div
+                    id="phNeedle"
+                    class="ph-needle absolute top-1/2 -translate-y-1/2 -ml-2 w-4 h-4 rounded-full bg-white border-2 border-[#18241C] shadow-xs"
+                    style="left: 44.6%"
+                  ></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-mono tabular-nums text-[#637468] mt-1">
+                  <span>3.5 Acidic</span>
+                  <span>6.5 Neutral</span>
+                  <span>10.0 Alkaline</span>
+                </div>
+              </div>
+
+              <div class="sm:col-span-5 sm:border-l sm:border-[#E5ECE6] sm:pl-4 text-xs">
+                <div id="soilFooterTitle" class="font-medium text-[#18241C] mb-0.5">Clay Profile · Slow</div>
+                <p id="soilFooterSummary" class="text-[#526358] leading-relaxed">
+                  Heavy, nutrient-binding structure suited to flooded or wetland crops.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated Recommendation Output Panel -->
+          <div id="resultBox" class="bg-white border border-[#D8E2D8] rounded-xl overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-[#E5ECE6]">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <p id="recMetaLine" class="text-xs font-medium text-[#526358]">
+                    Live Agronomic Estimate · Grains &amp; Cereals · Kharif / Monsoon
+                  </p>
+                  <div id="recHeadlineWrap" class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-1">
+                    <h3 id="recCropName" class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#18241C]">
+                      Rice
+                    </h3>
+                    <span id="recSciName" class="text-sm italic text-[#5A6C60]">Oryza sativa</span>
+                  </div>
+                </div>
+
+                <div class="text-left sm:text-right shrink-0">
+                  <div class="text-xs text-[#526358]">Agronomic Match</div>
+                  <div id="recMatchScore" class="font-mono tabular-nums text-3xl font-semibold text-[#246137]">
+                    96.4<span class="text-sm font-normal text-[#5A6C60] ml-0.5">%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Candidate Switcher & Actions -->
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+                <div
+                  id="candidateTabs"
+                  class="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F1F5F2] rounded-lg"
+                  role="tablist"
+                  aria-label="Top recommended crops"
+                ></div>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    id="saveRunBtn"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1F3526] bg-[#EEF5EF] hover:bg-[#E1EDE3] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>Save Analysis</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="exportCsvBtn"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#37483D] bg-white border border-[#D4DFD5] hover:bg-[#F5F8F5] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>Export CSV</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            
+            <!-- Anomaly caution (from the 5k Flask app's anomaly_model.pkl) -->
+            <div id="anomalyBox" role="alert" class="hidden mx-5 sm:mx-6 mt-4 p-3.5 rounded-lg border border-[#E09F3E] bg-[#FFF8EB] text-[#6B4400] text-xs leading-relaxed">
+              <strong id="anomalyTitle" class="block mb-1 text-[#8A5300]">⚠ Caution: Abnormal Input Combination Detected</strong>
+              <span id="anomalyText"></span>
+            </div>
+            <!-- ML model status line -->
+            <div id="modelStatus" class="px-5 sm:px-6 pt-3 text-[11px] text-[#617367] font-mono"></div>
+
+            <!-- Botanical Visual + Advisories & 7-Axis Radar -->
+            <div class="p-5 sm:p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <div class="xl:col-span-6 space-y-4">
+                <div class="relative aspect-[4/3] w-full rounded-lg overflow-hidden bg-[#E9F0EA] border border-[#DFE7E0]">
+                  <img
+                    id="recCropImg"
+                    src="{{ url_for('static', filename='images/crop_grains_cereal_1795410890166.jpg') }}"
+                    alt="Recommended crop specimen"
+                    referrerpolicy="no-referrer"
+                    class="w-full h-full object-cover"
+                  />
+                  <div
+                    id="recImgFallback"
+                    class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#E4EFE6] to-[#CFDFA8]/40 text-[#246137] p-6 text-center"
+                  >
+                    <span id="recFallbackName" class="font-display text-lg font-semibold">Rice</span>
+                    <span id="recFallbackCat" class="text-xs text-[#4C6152] mt-0.5">Grains &amp; Cereals</span>
+                  </div>
+                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-3.5 text-white">
+                    <div id="recImgCaption" class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-white/90"></div>
+                  </div>
+                </div>
+
+                <p id="recCropNotes" class="text-sm text-[#394A3F] leading-relaxed"></p>
+
+                <div class="pt-3 border-t border-[#E8EFE9] space-y-2">
+                  <h4 class="text-xs font-semibold text-[#18241C]">Field Calibration Notes</h4>
+                  <ol id="recAdvisoryList" class="space-y-1.5 text-xs text-[#44564A] leading-relaxed"></ol>
+                </div>
+              </div>
+
+              <div class="xl:col-span-6">
+                <div class="flex flex-col items-center">
+                  <div class="w-full flex items-center justify-between text-xs text-[#526358] mb-2">
+                    <span class="font-semibold text-[#18241C]">7-Axis Agronomic Envelope</span>
+                    <div class="flex items-center gap-3">
+                      <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-0.5 bg-[#246137]" aria-hidden="true"></span>
+                        Your Field
+                      </span>
+                      <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-0.5 border-t border-dashed border-[#6B7E71]" aria-hidden="true"></span>
+                        <span id="radarLegendCrop">Rice Ideal</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="relative w-full max-w-[290px]">
+                    <svg
+                      id="radarSvg"
+                      viewBox="0 0 280 280"
+                      class="w-full h-auto cursor-crosshair overflow-visible"
+                      role="img"
+                      aria-label="7-axis agronomic radar comparison chart"
+                    ></svg>
+                  </div>
+
+                  <div
+                    id="radarReadout"
+                    class="w-full mt-1 px-3 py-2 rounded-lg bg-[#F4F7F4] border border-[#E2EAE3] text-xs min-h-[38px] flex items-center justify-between text-[#5A6B5F]"
+                  >
+                    Hover or focus any axis vertex to inspect exact nutrient and climate tolerances.
+                  </div>
+                </div>
+
+                <!-- Diagnostics Grid -->
+                <div class="mt-4 border-t border-[#E8EFE9] pt-3">
+                  <div id="diagnosticsGrid" class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive 22-Crop Atlas -->
+      <section id="atlas" class="py-14 border-t border-[#DCE5DD]">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <div>
+            <h2 class="font-display text-3xl font-semibold tracking-tight text-[#18241C] text-balance">
+              Agronomic Crop Atlas
+            </h2>
+            <p class="text-sm text-[#526358] mt-1.5 max-w-2xl">
+              Browse all 22 benchmark crops modeled by the recommendation engine. Load any crop’s ideal soil and climate signature directly into the live simulator.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <input
+              type="search"
+              id="atlasSearch"
+              placeholder="Search crop or season..."
+              aria-label="Search crops"
+              class="px-3 py-2 text-sm bg-white border border-[#CBD6CD] rounded-lg text-[#18241C] placeholder:text-[#788A7E] focus:outline-none focus:border-[#246137] focus:ring-2 focus:ring-[#246137]/15 w-56"
+            />
+
+            <select
+              id="atlasSoilFilter"
+              aria-label="Filter by soil type"
+              class="px-3 py-2 text-sm bg-white border border-[#CBD6CD] rounded-lg text-[#18241C] focus:outline-none focus:border-[#246137] focus:ring-2 focus:ring-[#246137]/15 cursor-pointer"
+            >
+              <option value="All">All Soil Types</option>
+              <option value="Alluvial">Alluvial Soil</option>
+              <option value="Black">Black Soil</option>
+              <option value="Clay">Clay Soil</option>
+              <option value="Loamy">Loamy Soil</option>
+              <option value="Red">Red Soil</option>
+              <option value="Sandy">Sandy Soil</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div id="atlasCategoryTabs" class="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EBF1EC] rounded-lg"></div>
+          <span id="atlasCount" class="text-xs font-mono tabular-nums text-[#586A5E]">Showing 22 of 22 crops</span>
+        </div>
+
+        <div id="atlasGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- Saved Runs History -->
+      <section id="history" class="py-14 border-t border-[#DCE5DD]">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#18241C]">
+              Saved Field Analyses
+            </h2>
+            <p class="text-sm text-[#526358] mt-1">
+              Compare saved soil tests locally in your browser and reload any trial into the simulator.
+            </p>
+          </div>
+
+          <div id="historyActions" class="hidden items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="exportAllRunsBtn"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#2E4034] bg-white border border-[#D4DFD5] hover:bg-[#F4F7F4] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Export All CSV</span>
+            </button>
+            <button
+              type="button"
+              id="clearRunsBtn"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#8E2622] bg-white border border-[#E7CBC9] hover:bg-[#FDF3F2] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Clear All</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="historyEmpty" class="bg-white border border-[#D8E2D8] rounded-xl p-8 text-center">
+          <p class="text-sm font-medium text-[#18241C]">No field analyses saved yet.</p>
+          <p class="text-xs text-[#5A6C60] mt-1">
+            Click <strong>Save Analysis</strong> on any crop recommendation above to log a benchmark run for side-by-side comparison.
+          </p>
+        </div>
+
+        <div id="historyTableWrap" class="hidden bg-white border border-[#D8E2D8] rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#E5ECE6] bg-[#FAFBF9] text-[#526358]">
+                  <th class="py-3 px-4 font-semibold">Crop</th>
+                  <th class="py-3 px-4 font-semibold">Match</th>
+                  <th class="py-3 px-4 font-semibold">Soil</th>
+                  <th class="py-3 px-4 font-semibold">N / P / K</th>
+                  <th class="py-3 px-4 font-semibold">Temp</th>
+                  <th class="py-3 px-4 font-semibold">Humidity</th>
+                  <th class="py-3 px-4 font-semibold">pH</th>
+                  <th class="py-3 px-4 font-semibold">Rainfall</th>
+                  <th class="py-3 px-4 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="historyTbody" class="divide-y divide-[#EEF3EE]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[#DCE5DD] bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5A6C60]">
+        <span>TerraCrop Agronomic Workbench</span>
+        <div class="flex items-center gap-4">
+          <a href="#analyzer" class="hover:text-[#18241C] transition-colors">Analyzer</a>
+          <a href="#atlas" class="hover:text-[#18241C] transition-colors">Crop Atlas</a>
+          <a href="#history" class="hover:text-[#18241C] transition-colors">Saved Runs</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
